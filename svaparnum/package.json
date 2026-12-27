@@ -1,0 +1,20 @@
+{
+  "name": "svaparnum",
+  "private": true,
+  "version": "3.0.0",
+  "description": "Open map of India's pharmacy supply side, built only from public data.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "maplibre-gl": "^6.23.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

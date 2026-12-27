@@ -17,9 +17,9 @@ updates:
       npm_root:
         patterns: ["*"]
   - package-ecosystem: "npm"
-    directory: "/drishti"
+    directory: "/svaparnum"
     schedule:
       interval: "monthly"
     groups:
-      npm_drishti:
+      npm_svaparnum:
         patterns: ["*"]

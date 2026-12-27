@@ -1,9 +1,9 @@
-# aushadhi-drishti
+# Svaparnum
 
-**An open map of India's pharmacy supply side, built only from public data.**
-Live map: https://falakpat3l.github.io/aushadhi-drishti/
+**Where the world's medicine goes, and where it doesn't reach. An open map built only from public data.**
+Live map: https://falakpatel.com/svaparnum/
 
-This repository is a fork of [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) by Bilawal Sidhu (MIT). The new app lives in the [`drishti/`](drishti/) folder: start with [drishti/README.md](drishti/README.md). Everything outside `drishti/` (and `.github/workflows/drishti-*.yml`) is the original God's Eye View code, kept unchanged.
+This repository is a fork of [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) by Bilawal Sidhu (MIT). The new app lives in the [`svaparnum/`](svaparnum/) folder: start with [svaparnum/README.md](svaparnum/README.md). Everything outside `svaparnum/` (and `.github/workflows/svaparnum-*.yml`) is the original God's Eye View code, kept unchanged.
 
 The original God's Eye View README follows below, unchanged.
 
