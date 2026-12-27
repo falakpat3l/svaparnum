@@ -91,7 +91,13 @@ def check_lock(port, browser):
     for query in ("", "?state=gujarat&show=gov", "?country=nz", "?view=trade", "?compare=in,fr",
                   "?state=%22%3E%3Cimg%20src%3Dx%20onerror%3Dwindow.__bad%3D1%3E&pin=%3Cscript%3E"):
         page = browser.new_page(viewport={"width": 1280, "height": 800})
-        page.on("console", lambda m, q=query: errors.append(f"lock {q}: {m.text}") if m.type == "error" else None)
+        trying = []  # filled once code is slipped in below: from then on a refusal is what we want, however late it arrives
+
+        def heard(m, q=query, trying=trying):
+            if m.type == "error" and not (trying and "Content Security Policy" in m.text):
+                errors.append(f"lock {q}: {m.text}")
+
+        page.on("console", heard)
         page.on("pageerror", lambda e, q=query: errors.append(f"lock {q}: {e}"))
         page.on("request", lambda r, q=query: errors.append(f"lock {q}: asked {r.url}")
                 if r.url.startswith("http") and f"127.0.0.1:{port}" not in r.url else None)
@@ -103,12 +109,10 @@ def check_lock(port, browser):
         else:
             errors.append(f"lock {query}: did not open")
         page.wait_for_timeout(1500)
-        seen = len(errors)
+        trying.append(True)
         page.evaluate("""() => { const s = document.createElement('div');
             s.innerHTML = '<img src="data:," onerror="window.__bad=1">'; document.body.append(s); }""")
         page.wait_for_timeout(300)
-        # The slipped-in code above must be refused; the refusal itself is not a fault.
-        errors[seen:] = [e for e in errors[seen:] if "Content Security Policy" not in e]
         if page.evaluate("window.__bad"):
             errors.append(f"lock {query}: outside code ran")
         page.close()
