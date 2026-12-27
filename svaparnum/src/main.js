@@ -18,6 +18,7 @@ import { setupSearch } from './search.js';
 import { preload } from './data.js';
 import { clearCredits } from './credits.js';
 import { fillIcons, icon } from './icons.js';
+import { setupPicture } from './picture.js';
 import { setupHud } from './hud.js';
 import { setupCompare } from './compare.js';
 
@@ -44,6 +45,7 @@ const [lng, lat] = placeOf(first.code).center;
 const map = createMap(document.getElementById('map'), globeView({ lng: lng - 30, lat: lat * 0.6 }));
 setupControls(map);
 const hud = setupHud(map);
+setupPicture(map, ui);
 const compare = setupCompare();
 // Any card can send you to a country's place in World trade.
 document.addEventListener('click', (e) => {

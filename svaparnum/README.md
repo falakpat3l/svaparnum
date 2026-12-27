@@ -42,6 +42,7 @@ This project is a fork of [God's Eye View](https://github.com/bilawalsidhu/gods-
 | 13 | World trade: sea routes and ports, medicine trade between countries, company results and logistics, on the same globe (1.4.0) | Done |
 | 14 | Every country by region with a health profile, Compare, the cockpit look with view modes, installable app (2.0.0) | Done |
 | 15 | Medicine on the move: animated flows from seller to buyer along sea lanes and ports (2.1.0) | Done |
+| 16 | Save a picture of any view, ready to share (3.1.0) | Done |
 
 ## Folder map
 
@@ -68,6 +69,7 @@ svaparnum/
     ask.js, askRules.js "Ask the map" box and its rules (search goes first)
     tools.js            Nearby, Draw an area, Inspect view and search
     share.js            share links: the address bar holds the view
+    picture.js          the camera button: a picture of the map with its key and sources
     analysis.js         geometry and numbers for the tools (shared with the MCP server)
     layers/             one file per map layer (basemap.js draws the official map of India)
   public/               files served as they are (logo, map of India, built data, llms.txt for AI agents)

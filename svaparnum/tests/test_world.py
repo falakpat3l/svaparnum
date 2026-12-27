@@ -45,6 +45,21 @@ class StandardCountries(unittest.TestCase):
         self.assertEqual(source, "Office of Numbers, census 2020")
         self.assertEqual(got["XX-1"], {"name": "One", "people": 100, "people_year": "2020"})
 
+    def test_oldest_extract_is_read_first(self):
+        import os
+        with tempfile.TemporaryDirectory() as d:
+            real = world.OSM_STANDARD
+            world.OSM_STANDARD = Path(d)
+            try:
+                for name, when in (("asia_a", 300), ("asia_b", 100)):
+                    f = Path(d) / f"osm_{name}_last_good.json"
+                    f.write_text("[]")
+                    os.utime(f, (when, when))
+                got = world.osm_order([{"osm": ["asia/a", "asia/b"]}, {"osm": ["asia/b", "asia/new"]}])
+            finally:
+                world.OSM_STANDARD = real
+        self.assertEqual(got, ["asia/new", "asia/b", "asia/a"])
+
 
 if __name__ == "__main__":
     unittest.main()

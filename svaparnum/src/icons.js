@@ -15,6 +15,7 @@ const PATHS = {
   truck: '<path d="M2.5 6h11.500v10.500H2.500zM14 10h4l3.5 3.500v3H14z"/><circle cx="7" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',
   versus: '<path d="M12 3v18M7.500 7H3.500v10h4M16.500 7h4v10h-4"/>',
   eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+  camera: '<path d="M4 7.500h3.500L9 5h6l1.500 2.500H20v11.500H4z"/><circle cx="12" cy="13" r="3.300"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   fold: '<path d="m14.5 6-6 6 6 6"/>',
 };

@@ -324,4 +324,20 @@ def every_country(page, name):
     assert not errors, "; ".join(errors)
 
 
-STEPS = [("district detail", district_detail), ("layer switches", layer_switches), ("medicine panel", medicine_panel), ("ask box", ask_box), ("world view", world_view), ("tools", tools_check), ("one globe", one_globe), ("world trade", trade_view), ("every country", every_country)]
+
+def save_picture(page, name):
+    """Version 3.1: the picture button gives a PNG of a sensible size, with the map drawn in it, and puts the map back."""
+    ratio = page.evaluate("window.__ad.map.getPixelRatio()")
+    with page.expect_download(timeout=30000) as waiting:
+        page.click("#picture")
+    file = waiting.value
+    assert file.suggested_filename.startswith("svaparnum-") and file.suggested_filename.endswith(".png"), f"odd file name {file.suggested_filename}"
+    data = __import__("pathlib").Path(file.path()).read_bytes()
+    width, height = (int.from_bytes(data[i:i + 4], "big") for i in (16, 20))
+    assert data[:4] == b"\x89PNG" and width >= 1200 and 0.4 < height / width < 2, f"the picture is {width} by {height}"
+    assert len(data) > 60000, "the picture looks empty"
+    page.wait_for_function("!document.getElementById('picture').disabled", timeout=5000)
+    assert page.evaluate("window.__ad.map.getPixelRatio()") == ratio, "the map stayed at the picture's size"
+
+
+STEPS = [("district detail", district_detail), ("layer switches", layer_switches), ("medicine panel", medicine_panel), ("ask box", ask_box), ("world view", world_view), ("tools", tools_check), ("one globe", one_globe), ("world trade", trade_view), ("every country", every_country), ("save a picture", save_picture)]

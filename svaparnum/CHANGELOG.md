@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0
+- Save a picture: the camera button makes a picture of the map as it looks now, with the place, the colour key, the sources and the address on it. It is made on your own device and nothing is uploaded. On a phone it opens the share sheet, on a computer it goes to your downloads.
+- The weekly pharmacy download now stops by itself before the time limit and starts with the countries read longest ago, so no country falls behind if a week is slow.
+
 ## 3.0.2
 - The view menu is shorter: Normal, Old screen and Daylight. Night vision, Thermal and Black and white are gone. Anyone who had one of them picked now sees Normal.
 

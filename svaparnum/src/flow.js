@@ -82,6 +82,10 @@ void main() {
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
+// Every sheet of arrows on screen, so a picture of the map can have them drawn afresh.
+const sheets = new Set();
+export const redrawFlows = () => sheets.forEach((draw) => draw(performance.now()));
+
 // map: the globe. id: a name for its (empty) layer, which hands over the camera.
 export function createFlow(map, id) {
   const sheet = document.createElement('canvas');
@@ -177,6 +181,7 @@ export function createFlow(map, id) {
     gl.bufferData(gl.ARRAY_BUFFER, room.subarray(0, n * 10), gl.DYNAMIC_DRAW);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
   }
+  sheets.add(draw);
   const pace = isPhone() ? 32 : 15; // phones draw 30 times a second, to spare the battery
   function loop(now) {
     if (gone) return;
@@ -191,6 +196,7 @@ export function createFlow(map, id) {
   };
   map.signal.addEventListener('abort', () => {
     gone = true;
+    sheets.delete(draw);
     cancelAnimationFrame(frame);
     sheet.remove();
     gl.getExtension('WEBGL_lose_context')?.loseContext();

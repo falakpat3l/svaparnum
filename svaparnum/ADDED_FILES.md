@@ -154,3 +154,8 @@ Nothing from God's Eye View has been deleted. Everything new is listed here, by 
 
 ## Version 3.0.2
 - Changed `src/theme.js`, `src/style.css`, `index.html`, `tests/phase_checks.py`, `README.md`, `docs/HOW_THE_CODE_WORKS.md`, `package.json`, `package-lock.json`, CHANGELOG (three views instead of six)
+
+## Version 3.1.0
+- Added `svaparnum/src/picture.js`
+- Changed `src/main.js`, `src/flow.js`, `src/icons.js`, `index.html`, `tests/phase_checks.py`, `package.json`, `package-lock.json`, `README.md`, `CHANGELOG.md`
+- Changed `pipeline/world.py`, `tests/test_world.py` (weekly download: oldest first, ends in time)

@@ -421,6 +421,17 @@ GB_AREAS = {"North East": "E12000001", "North West": "E12000002", "Yorkshire and
 OSM_STANDARD = CACHE / "osm-standard"  # kept between runs by its own cache (svaparnum-osm.yml)
 
 
+OSM_MINUTES = 270  # the weekly job may run 330 minutes, so it always ends by itself and saves what it has
+
+
+def osm_order(countries):
+    """Every extract once, the one read longest ago first. If a week runs out of time, the
+    countries left out are the first ones next week, so none falls behind for good."""
+    paths = list(dict.fromkeys(g for c in countries for g in c["osm"]))
+    age = {g: (f.stat().st_mtime if (f := OSM_STANDARD / f"osm_{g.replace('/', '_')}_last_good.json").exists() else 0) for g in paths}
+    return sorted(paths, key=lambda g: age[g])
+
+
 def osm_from_geofabrik(paths, args):
     """Pharmacies from one or more Geofabrik extracts, kept as last good copies
     in pipeline/.cache/osm-standard/. The big downloads (about 20 GB in all) run
@@ -632,13 +643,13 @@ def main():
     args = ap.parse_args()
     if args.osm_only:
         args.osm = True
-        done = set()
-        for c in STANDARD:
-            todo = [g for g in c["osm"] if g not in done]
-            if todo:
-                _, ok, failed = osm_from_geofabrik(todo, args)
-                done.update(todo)
-                note(f"{c['code']}_osm", not failed, f"read {', '.join(ok) or 'none'}" + (f"; failed {', '.join(failed)}" if failed else ""))
+        stop = time.time() + OSM_MINUTES * 60
+        for gpath in osm_order(STANDARD):
+            if time.time() > stop:
+                print(f"[osm] {gpath}: left for next week, out of time. Last week's list is kept", flush=True)
+                continue
+            _, ok, failed = osm_from_geofabrik([gpath], args)
+            note(f"{gpath.replace('/', '_')}_osm", not failed, "read" if ok else "failed")
         return
     built = []
     jobs = [(code, COUNTRIES[code], fn) for code, fn in (("sg", build_sg), ("nz", build_nz), ("au", build_au), ("eu", build_eu))]
