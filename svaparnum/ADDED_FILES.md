@@ -151,3 +151,6 @@ Nothing from God's Eye View has been deleted. Everything new is listed here, by 
 - Changed `tests/browser_check.py`, `tests/phase_checks.py`, `tests/test_pipeline.py`, `index.html`, `package.json`, `package-lock.json`, `docs/HOW_THE_CODE_WORKS.md`, CHANGELOG
 - Changed `src/ui.js`, `src/medicine.js`, `src/trade.js`, `src/world.js`, `src/layers/index.js` (outside text and links cleaned before they are shown), the three `svaparnum-*.yml` workflows (no GitHub access left behind for later steps)
 - Changed the root `package-lock.json` (safe updates only, nothing removed)
+
+## Version 3.0.2
+- Changed `src/theme.js`, `src/style.css`, `index.html`, `tests/phase_checks.py`, `README.md`, `docs/HOW_THE_CODE_WORKS.md`, `package.json`, `package-lock.json`, CHANGELOG (three views instead of six)

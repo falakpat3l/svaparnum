@@ -1,15 +1,12 @@
 // How everything looks. The cockpit is the normal view, after God's Eye View,
-// the project this one started from. The other views (night vision, thermal,
-// screen, film) are filters over the globe, also after that project, and
-// Daylight is a plain light version. The choice is remembered on this device.
+// the project this one started from. Old screen is a filter over the globe, also
+// after that project, and Daylight is a plain light version. The choice is
+// remembered on this device.
 const KEY = 'ad-theme';
 const listeners = new Set();
 export const VIEWS = [
   ['dark', 'Normal'],
-  ['nvg', 'Night vision'],
-  ['flir', 'Thermal'],
   ['crt', 'Old screen'],
-  ['noir', 'Black and white'],
   ['light', 'Daylight'],
 ];
 

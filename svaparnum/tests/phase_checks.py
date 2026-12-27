@@ -290,7 +290,8 @@ def every_country(page, name):
     p2.wait_for_function("getComputedStyle(document.getElementById('boot')).visibility === 'hidden'", timeout=10000)
     assert p2.inner_text("#hud-lat")[-1] in "NS" and "KM" in p2.inner_text("#hud-alt").upper(), "the instruments show nothing"
     # The views change the look and Normal brings it back.
-    for view in ("nvg", "light", "dark"):
+    assert p2.locator("#view-menu [data-view-mode]").count() == 3, "the view menu should offer Normal, Old screen and Daylight only"
+    for view in ("crt", "light", "dark"):
         p2.click("#theme-toggle")
         p2.click(f"#view-menu [data-view-mode={view}]")
         assert p2.evaluate("document.documentElement.dataset.view") == view, f"the {view} view did not open"

@@ -54,9 +54,7 @@
   --lift: 0 0 0 1px var(--rim), 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-/* The other views change the one colour everything is lit with. */
-:root[data-view='nvg'] { --accent: #7dff8a; --on-accent: #041607; --tint: #0a2a10; --rim: #1c4a25; --line: #16351c; --soft: #8fb898; }
-:root[data-view='flir'], :root[data-view='noir'] { --accent: #f1f3f5; --on-accent: #0a0a0a; --tint: #24282c; --rim: #3a4046; --line: #262b30; --soft: #a3abb2; }
+/* Old screen changes the one colour everything is lit with. */
 :root[data-view='crt'] { --accent: #ffb347; --on-accent: #1b0e00; --tint: #33210a; --rim: #4d3714; --line: #33260f; --soft: #bfa67f; }
 
 * { box-sizing: border-box; }
@@ -453,14 +451,10 @@ table.kv td:last-child { font-size: 13px; }
 @media (prefers-reduced-motion: no-preference) { .live { animation: pulse 2s steps(2, jump-none) infinite; } }
 @keyframes pulse { 50% { opacity: 0.25; } }
 
-/* Views: filters over the globe, only while one is chosen */
-:root[data-view='nvg'] #map canvas { filter: grayscale(1) brightness(1.5) contrast(1.15) sepia(1) hue-rotate(68deg) saturate(3.6); }
-:root[data-view='flir'] #map canvas { filter: grayscale(1) contrast(1.7) brightness(1.35); }
+/* Old screen: a filter over the globe, only while it is chosen */
 :root[data-view='crt'] #map canvas { filter: contrast(1.2) saturate(1.5) brightness(1.1); }
-:root[data-view='noir'] #map canvas { filter: grayscale(1) contrast(1.25) brightness(1.15); }
 #lens { position: absolute; inset: 0; z-index: 1; pointer-events: none; display: none; }
-:root:is([data-view='nvg'], [data-view='crt'], [data-view='flir'], [data-view='noir']) #lens { display: block; background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.72) 100%); }
-:root:is([data-view='nvg'], [data-view='crt']) #lens { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0 1px, transparent 1px 3px), radial-gradient(circle at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.72) 100%); }
+:root[data-view='crt'] #lens { display: block; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0 1px, transparent 1px 3px), radial-gradient(circle at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.72) 100%); }
 
 .menu { position: absolute; right: 0; top: 54px; z-index: 8; display: grid; min-width: 190px; padding: 6px; border-radius: 8px; background: var(--card); box-shadow: var(--lift); }
 .menu button { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border: 0; border-radius: 5px; background: none; color: var(--ink); font: 12px var(--mono); text-align: left; }

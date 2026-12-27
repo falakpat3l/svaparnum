@@ -49,7 +49,7 @@ This project is a fork of [God's Eye View](https://github.com/bilawalsidhu/gods-
 svaparnum/
   index.html            the page
   src/                  map code (MapLibre GL, plain JavaScript)
-    theme.js            the views: normal, night vision, thermal and more
+    theme.js            the views: normal, old screen and daylight
     hud.js              the instruments around the globe
     profile.js          a country's figures (health, trade, logistics)
     compare.js          two countries side by side

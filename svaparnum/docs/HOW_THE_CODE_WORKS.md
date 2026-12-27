@@ -30,7 +30,7 @@ The background map of India (`public/basemap/`) is made once by `pipeline/basema
 | `src/countries.js` | The plain world underneath and the country dots you can tap (country list: `src/catalog.json`) |
 | `src/search.js` | The search box: countries, states, districts, pincodes, and questions about India |
 | `src/data.js` | Downloads each file once. Border shapes go straight to the map's background worker |
-| `src/theme.js` | The views (normal, night vision, thermal and so on) and every map colour |
+| `src/theme.js` | The views (normal, old screen and daylight) and every map colour |
 | `src/hud.js` | The instruments: scope ring, corner marks, position, height, heading, time |
 | `src/profile.js` | `FACTS`: every figure a country can have, used by the country page, World trade and Compare |
 | `src/compare.js` | Two countries side by side (`?compare=IND,USA`) |

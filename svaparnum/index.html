@@ -27,7 +27,7 @@
     try {
       var t = localStorage.getItem('ad-theme') || 'dark';
       document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
-      document.documentElement.dataset.view = t;
+      document.documentElement.dataset.view = t === 'light' || t === 'crt' ? t : 'dark';
     } catch (e) {}
   </script>
 </head>
@@ -68,7 +68,7 @@
       <button id="compare-open" type="button" data-icon="versus"><span>Compare</span></button>
       <button id="share" type="button" data-icon="share"><span>Copy link</span></button>
     </div>
-    <button id="theme-toggle" class="round" type="button" aria-label="Change the view: night vision, thermal and more" aria-haspopup="menu" aria-expanded="false" data-icon="eye"></button>
+    <button id="theme-toggle" class="round" type="button" aria-label="Change the view: normal, old screen or daylight" aria-haspopup="menu" aria-expanded="false" data-icon="eye"></button>
     <div id="view-menu" class="menu" role="menu" aria-label="View" hidden></div>
   </header>
 

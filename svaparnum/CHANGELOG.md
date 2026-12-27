@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.0.2
+- The view menu is shorter: Normal, Old screen and Daylight. Night vision, Thermal and Black and white are gone. Anyone who had one of them picked now sees Normal.
+
 ## 3.0.1
 Ready for more visitors, and locked down.
 - The first visit downloads about a third less (1.3 MB instead of 1.9 MB). India opens with light borders, and the detailed ones come only when you zoom in.
