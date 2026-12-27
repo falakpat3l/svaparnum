@@ -149,3 +149,5 @@ Nothing from God's Eye View has been deleted. Everything new is listed here, by 
 - Changed `pipeline/light.py`, `pipeline/requirements.txt`, `src/data.js`, `src/layers/districts.js` (light borders for the opening view, a short wait when the host is busy)
 - Changed `public/sw.js` (the kept copy is used when the host is busy), `vite.config.js` (safety lock on the built page), `.github/workflows/svaparnum-pages.yml` (only the deploy job may publish)
 - Changed `tests/browser_check.py`, `tests/phase_checks.py`, `tests/test_pipeline.py`, `index.html`, `package.json`, `package-lock.json`, `docs/HOW_THE_CODE_WORKS.md`, CHANGELOG
+- Changed `src/ui.js`, `src/medicine.js`, `src/trade.js`, `src/world.js`, `src/layers/index.js` (outside text and links cleaned before they are shown), the three `svaparnum-*.yml` workflows (no GitHub access left behind for later steps)
+- Changed the root `package-lock.json` (safe updates only, nothing removed)

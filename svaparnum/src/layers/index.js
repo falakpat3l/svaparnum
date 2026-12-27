@@ -303,6 +303,6 @@ export async function registerLayers(map, ui) {
 }
 
 function osmPath(id) {
-  const kind = { n: 'node', w: 'way', r: 'relation' }[id[0]];
-  return `${kind}/${id.slice(1)}`;
+  const [, kind, number] = /^([nwr])(\d+)$/.exec(id) || [];
+  return kind ? `${{ n: 'node', w: 'way', r: 'relation' }[kind]}/${number}` : '';
 }

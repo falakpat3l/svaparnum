@@ -5,6 +5,8 @@ Ready for more visitors, and locked down.
 - The first visit downloads about a third less (1.3 MB instead of 1.9 MB). India opens with light borders, and the detailed ones come only when you zoom in.
 - If the host is too busy to answer, the page waits a moment and asks again, and someone who has been here before sees their kept copy.
 - A safety lock on the page: it runs only its own code and talks only to its own address. The browser check now proves this on every build, including with a harmful link.
+- Fixed: a source's credit line and web links from outside data were shown without being fully cleaned first. Now only ordinary web addresses become links. Every build is also checked with spoiled data, to prove nothing hidden in it can run.
+- Updated packages of the original project that had known weaknesses. They are not part of the published map.
 - In the publishing workflow, only the last step may publish. The steps that download data and packages can only read.
 
 ## 3.0.0

@@ -7,7 +7,7 @@ import { mapColors, currentTheme, onThemeChange } from './theme.js';
 import { classBreaks, classOf } from './layers/districts.js';
 import { flyTo, globeView, isPhone } from './fly.js';
 import { createFlow, lngLat, smooth } from './flow.js';
-import { esc, kv } from './ui.js';
+import { esc, kv, webLink } from './ui.js';
 import { chart, spark } from './charts.js';
 import { addCredit } from './credits.js';
 import { COUNTRIES, goToCountry } from './countries.js';
@@ -382,7 +382,7 @@ export async function startTrade(map, ui, start = {}) {
         ${f.run.length > 2 ? '<div class="chart" id="t-chart"></div><p class="note">Sales by quarter, in billion US dollars.</p>' : ''}
         ${kv([['Head office', `${f.city}, ${nameOf(f.country)}`], ['Same quarter a year before', own(f.ago, f.currency)], ...(f.currency !== 'USD' && f.usd != null ? [['In US dollars', `about ${money(f.usd)}`]] : []), ...(f.profit != null ? [['Net profit', own(f.profit, f.currency)]] : []), ...(f.research != null ? [['Research spending', own(f.research, f.currency)]] : [])])}
         ${f.run.length > 2 ? `<details class="more"><summary>Every quarter in numbers</summary>${kv(f.run.map(([e, v]) => [`Quarter to ${date(e)}`, money(v)]))}</details>` : ''}
-        <p class="note"><a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.source)}</a>. Information only, not investment advice.</p>`);
+        <p class="note"><a href="${webLink(f.link)}" target="_blank" rel="noopener">${esc(f.source)}</a>. Information only, not investment advice.</p>`);
       chart(el('t-chart'), { kind: 'columns', points: f.run.map(([e, v]) => [`Quarter to ${date(e)}`, v / 1000]), fmt: (v) => money(v * 1000), title: `Sales by quarter, ${f.name}`, ticks: Object.fromEntries(f.run.map(([e], i) => [i, i % 2 === (f.run.length - 1) % 2 ? `${month(e).slice(0, 3)} ${e.slice(2, 4)}` : '']).filter(([, t]) => t)) });
       return true;
     },

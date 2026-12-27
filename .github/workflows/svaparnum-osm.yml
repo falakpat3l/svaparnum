@@ -28,6 +28,8 @@ jobs:
         working-directory: svaparnum
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false  # leave no GitHub access behind for later steps
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

@@ -292,7 +292,7 @@ export async function startWorld(map, ui, code, startArea = null) {
     paint();
   }, map.signal);
 
-  addCredit('world', viaOverture() ? `Population: ${esc(standardCredit || 'official figures, see the full list of sources')}. Regions: Natural Earth` : creditLine(code));
+  addCredit('world', viaOverture() ? `Population: ${esc(standardCredit || 'official figures, see the full list of sources')}. Regions: Natural Earth` : esc(creditLine(code)));
   if (viaOverture() || meta.hospitals) addCredit('overture', `${viaOverture() ? 'Pharmacies, hospitals and clinics' : 'Hospitals and clinics'}: <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> (CDLA Permissive 2.0, Apache 2.0)`);
   if (atlas || meta.ages_from) addCredit('worldpop', 'People and ages by region: <a href="https://www.worldpop.org" target="_blank" rel="noopener">WorldPop</a> 2025 (CC BY 4.0)');
   paint();

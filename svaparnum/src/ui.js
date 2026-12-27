@@ -197,6 +197,10 @@ export function short(v, indian = false) {
   return v >= 1e9 ? `${f(v / 1e9)} billion` : v >= 1e6 ? `${f(v / 1e6)} million` : Math.round(v).toLocaleString('en-GB');
 }
 
+// A web address from outside data, ready for a link. Anything that is not an
+// ordinary web address (such as one that would run code) becomes a dead link.
+export const webLink = (url) => (/^https?:\/\//i.test(String(url ?? '')) ? esc(url) : '#');
+
 // Escape text before putting it into HTML.
 export function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

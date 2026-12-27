@@ -11,6 +11,8 @@ does not depend on outside servers.
 import base64
 import functools
 import http.server
+import json
+import re
 import socketserver
 import sys
 import threading
@@ -113,6 +115,68 @@ def check_lock(port, browser):
     return errors
 
 
+BAIT = "<img src=x onerror=window.__bad=1>"
+PLAIN = re.compile(r"[a-z0-9_-]{1,40}|[A-Z]{2,3}|[\d.:TZ /-]+|#\w+|[nwr]\d+")  # ids and dates the app works with
+
+
+def spoil(value, key=""):
+    """The same data with code hidden in every name, note and link, as if a source had been tampered with."""
+    if isinstance(value, dict):
+        return {k: spoil(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [spoil(v, key) for v in value]
+    if not isinstance(value, str) or key in ("type", "kind") or PLAIN.fullmatch(value):
+        return value
+    return "javascript:window.__bad=1//" + value if value.startswith("http") else value + BAIT
+
+
+def check_spoiled(port, browser):
+    """Data comes from many outside sources. Even with the safety lock off, nothing in it may run."""
+    errors = []
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, bypass_csp=True, service_workers="block")
+
+    def answer(route):
+        path = route.request.url.split("?")[0].split(BASE, 1)[-1]
+        if path.startswith("data/") and path.endswith("json") and (DIST / path).is_file():
+            body = json.dumps(spoil(json.loads((DIST / path).read_text())))
+            return route.fulfill(status=200, content_type="application/json", body=body)
+        return route.continue_()
+
+    page.route("**/*", answer)
+    cards = "[data-pick^='firm:'], [data-pick^='passage:'], [data-pick^='port:'], [data-pick^='flow:'], [data-pick^='country:']"
+    shown = 0
+
+    def look(where):
+        """How many spoiled texts are on the page as plain words; notes anything that ran or could."""
+        if page.evaluate("Boolean(window.__bad)"):
+            errors.append(f"spoiled data ran code at {where}")
+        links = page.evaluate("[...document.links].filter((a) => !/^https?:$/.test(a.protocol)).map((a) => a.outerHTML.slice(0, 90))")
+        errors.extend(f"spoiled link at {where}: {x}" for x in links)
+        return page.content().count("&lt;img")
+
+    for query in ("", "?state=gujarat&show=gov,hospital,pharmacy", "?pin=392001", "?country=nz", "?country=cn", "?country=fr", "?compare=in,fr", "?view=trade"):
+        page.goto(f"http://127.0.0.1:{port}{BASE}{query}")
+        page.wait_for_function("window.__ad && window.__ad.ready", timeout=30000)
+        page.wait_for_timeout(1200)
+        if query == "":
+            for asked in ("paracetamol", BAIT):
+                page.evaluate("""(q) => { document.getElementById('med-input').value = q;
+                    document.getElementById('med-form').requestSubmit(); }""", asked)
+                page.wait_for_timeout(1500)
+                shown += look("the medicine check")
+        for kind in cards.split(", ") if query == "?view=trade" else ():
+            if not page.locator(kind).count():
+                continue
+            page.evaluate("(k) => document.querySelector(k).click()", kind)
+            page.wait_for_timeout(500)
+            shown += look(kind)
+        shown += look(query or "India")
+    if shown < 20:
+        errors.append(f"spoiled data hardly reached the page ({shown} places), so this check proves nothing")
+    page.close()
+    return errors
+
+
 def main():
     if not (DIST / "index.html").exists():
         sys.exit("dist/ not found. Run `npm run build` first.")
@@ -129,11 +193,12 @@ def main():
             for e in errors:
                 print(f"  - {e}")
             failed = failed or bool(errors)
-        errors = check_lock(port, browser)
-        print(f"safety lock: {'OK' if not errors else 'FAIL'}")
-        for e in errors:
-            print(f"  - {e}")
-        failed = failed or bool(errors)
+        for label, run in (("safety lock", check_lock), ("spoiled data", check_spoiled)):
+            errors = run(port, browser)
+            print(f"{label}: {'OK' if not errors else 'FAIL'}")
+            for e in errors:
+                print(f"  - {e}")
+            failed = failed or bool(errors)
         browser.close()
     httpd.shutdown()
     sys.exit(1 if failed else 0)

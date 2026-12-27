@@ -1,7 +1,7 @@
 // Phase 4: drug quality alerts on the map (with a month timeline) and a
 // medicine check that links a brand to its generic, its price cap and alerts.
 import { loadJSON } from './data.js';
-import { esc } from './ui.js';
+import { esc, webLink } from './ui.js';
 import { addCredit } from './credits.js';
 
 const FAIR = 'A not-of-standard-quality result is about one batch, not the whole company. Spurious samples were not made by the company named on the label, so they are shown at the state that reported them, never at a maker.';
@@ -48,7 +48,7 @@ export async function setupMedicines(map, ui) {
     return srcIds
       .map((i) => alerts.sources[i])
       .filter(Boolean)
-      .map((src) => `<li><a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.title)}</a></li>`)
+      .map((src) => `<li><a href="${webLink(src.url)}" target="_blank" rel="noopener">${esc(src.title)}</a></li>`)
       .join('');
   }
 
@@ -198,7 +198,7 @@ function monthLinks(months, alerts) {
   const links = months.slice(0, 3).map(([m]) => {
     const src = (alerts.months.find((x) => x.m === m) || {}).src || [];
     const s = alerts.sources[src[0]];
-    return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">CDSCO list, ${monthName(m)}</a>` : monthName(m);
+    return s ? `<a href="${webLink(s.url)}" target="_blank" rel="noopener">CDSCO list, ${monthName(m)}</a>` : monthName(m);
   });
   return links.join(', ');
 }
