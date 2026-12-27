@@ -59,7 +59,9 @@ def check(width, height, name, port, browser):
     import os
     os.chdir(ROOT)
     errors = []
-    page = browser.new_page(viewport={"width": width, "height": height})
+    # The page's safety lock also stops the test tool's own waiting code, so it
+    # is set aside here and tested on its own in check_lock().
+    page = browser.new_page(viewport={"width": width, "height": height}, bypass_csp=True)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.route("**/*", stub_outside)
@@ -80,6 +82,37 @@ def check(width, height, name, port, browser):
     return errors
 
 
+def check_lock(port, browser):
+    """As a real visitor, with the safety lock on: every view must open, use only this site, and
+    run nothing slipped in from outside."""
+    errors = []
+    for query in ("", "?state=gujarat&show=gov", "?country=nz", "?view=trade", "?compare=in,fr",
+                  "?state=%22%3E%3Cimg%20src%3Dx%20onerror%3Dwindow.__bad%3D1%3E&pin=%3Cscript%3E"):
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        page.on("console", lambda m, q=query: errors.append(f"lock {q}: {m.text}") if m.type == "error" else None)
+        page.on("pageerror", lambda e, q=query: errors.append(f"lock {q}: {e}"))
+        page.on("request", lambda r, q=query: errors.append(f"lock {q}: asked {r.url}")
+                if r.url.startswith("http") and f"127.0.0.1:{port}" not in r.url else None)
+        page.goto(f"http://127.0.0.1:{port}{BASE}{query}")
+        for _ in range(120):
+            if page.evaluate("Boolean(window.__ad && window.__ad.ready)"):
+                break
+            page.wait_for_timeout(250)
+        else:
+            errors.append(f"lock {query}: did not open")
+        page.wait_for_timeout(1500)
+        seen = len(errors)
+        page.evaluate("""() => { const s = document.createElement('div');
+            s.innerHTML = '<img src="data:," onerror="window.__bad=1">'; document.body.append(s); }""")
+        page.wait_for_timeout(300)
+        # The slipped-in code above must be refused; the refusal itself is not a fault.
+        errors[seen:] = [e for e in errors[seen:] if "Content Security Policy" not in e]
+        if page.evaluate("window.__bad"):
+            errors.append(f"lock {query}: outside code ran")
+        page.close()
+    return errors
+
+
 def main():
     if not (DIST / "index.html").exists():
         sys.exit("dist/ not found. Run `npm run build` first.")
@@ -96,6 +129,11 @@ def main():
             for e in errors:
                 print(f"  - {e}")
             failed = failed or bool(errors)
+        errors = check_lock(port, browser)
+        print(f"safety lock: {'OK' if not errors else 'FAIL'}")
+        for e in errors:
+            print(f"  - {e}")
+        failed = failed or bool(errors)
         browser.close()
     httpd.shutdown()
     sys.exit(1 if failed else 0)

@@ -13,7 +13,7 @@ Run `python3 pipeline/build.py`. It does this, top to bottom:
 5. **Health centres** (`sources/health.py`) and **OpenStreetMap** pharmacies and hospitals (`sources/osm.py`): each dot is placed in its district and pincode by position. Pharmacy names are never kept.
 6. **Gap score** (`insights.py`): turns each measure into a rank from 0 to 100 and mixes them (explained in `docs/gap-score.md`).
 7. **Medicines** (`medicines.py`): CDSCO alert counts, NPPA prices, and the brand list from anukalpa.
-8. **Write** small files to `public/data/`: `districts.geojson`, `states.geojson`, light copies of both for the page (`light.py`: numbers in `districts.json`, borders in `districts-map.geojson`), one folder per state (`states/<state>/points.json`, `pincodes.geojson`), and `meta.json` (which sources worked).
+8. **Write** small files to `public/data/`: `districts.geojson`, `states.geojson`, light copies of both for the page (`light.py`: numbers in `districts.json`, borders in `districts-map.geojson`, and lighter borders for the opening view in `districts-low.geojson`), one folder per state (`states/<state>/points.json`, `pincodes.geojson`), and `meta.json` (which sources worked).
 
 Other countries are built by `pipeline/world.py` into `public/data/world/`, and drawn by `src/world.js` when the page address ends in `?country=sg` or `?country=nz`.
 

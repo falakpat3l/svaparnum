@@ -9,7 +9,31 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 
 import geo  # noqa: E402
 import insights  # noqa: E402
+import light  # noqa: E402
 from sources import cdsco, jak, nppa, osm  # noqa: E402
+
+
+class LightBordersTest(unittest.TestCase):
+    def test_neighbours_stay_joined_and_tiny_ones_stay(self):
+        import tempfile
+
+        from shapely.geometry import box, mapping, shape
+        wavy = [[0, 0], [1, 0], *[[1 + (0.004 if i % 2 else 0), i / 50] for i in range(1, 50)], [1, 1], [0, 1], [0, 0]]
+        right = [[2, 0], [2, 1], *reversed([p for p in wavy if p[0] >= 1]), [2, 0]]
+        shapes = [{"type": "Polygon", "coordinates": [wavy]}, {"type": "Polygon", "coordinates": [right]}, mapping(box(5, 5, 5.01, 5.01))]
+        feats = [{"type": "Feature", "properties": {"lgd": i}, "geometry": g} for i, g in enumerate(shapes)]
+        keep = light.OUT
+        with tempfile.TemporaryDirectory() as d:
+            light.OUT = Path(d)
+            try:
+                (light.OUT / "districts-map.geojson").write_text(json.dumps({"features": feats}))
+                self.assertEqual(light.write_low(), 3)
+                a, b, tiny = [shape(f["geometry"]) for f in json.loads((light.OUT / "districts-low.geojson").read_text())["features"]]
+            finally:
+                light.OUT = keep
+        self.assertLess(a.intersection(b).area, 1e-9)  # no overlap
+        self.assertAlmostEqual(a.union(b).area, 2, places=2)  # and no gap
+        self.assertGreater(tiny.area, 0)
 
 
 class AnnexureTest(unittest.TestCase):

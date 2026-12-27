@@ -41,7 +41,7 @@ def medicine_panel(page, name):
     """Phase 4: alerts timeline, alert dots and the medicine check, on sample data."""
     from pathlib import Path
     fx = Path(__file__).resolve().parent / "fixtures"
-    p2 = page.context.browser.new_page(viewport=page.viewport_size)
+    p2 = page.context.browser.new_page(viewport=page.viewport_size, bypass_csp=True)
     errors = []
     p2.on("pageerror", lambda e: errors.append(str(e)))
     p2.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -93,7 +93,7 @@ def ask_box(page, name):
 
 def world_view(page, name):
     """Phase 9: another country opens with its regions, ranking and switch."""
-    p2 = page.context.browser.new_page(viewport=page.viewport_size)
+    p2 = page.context.browser.new_page(viewport=page.viewport_size, bypass_csp=True)
     errors = []
     p2.on("pageerror", lambda e: errors.append(str(e)))
     p2.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -150,7 +150,7 @@ def tools_check(page, name):
     assert "in view" in page.inner_text("#detail-section").lower(), "Inspect card missing"
     # A shared link opens the same view.
     link = page.url
-    p2 = page.context.browser.new_page(viewport=page.viewport_size)
+    p2 = page.context.browser.new_page(viewport=page.viewport_size, bypass_csp=True)
     errors = []
     p2.on("pageerror", lambda e: errors.append(str(e)))
     p2.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -167,7 +167,7 @@ def tools_check(page, name):
 
 def one_globe(page, name):
     """Version 1.3: countries open on the same globe, with no page load, and clean up after themselves."""
-    p2 = page.context.browser.new_page(viewport=page.viewport_size)
+    p2 = page.context.browser.new_page(viewport=page.viewport_size, bypass_csp=True)
     errors = []
     p2.on("pageerror", lambda e: errors.append(str(e)))
     p2.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -204,7 +204,7 @@ def one_globe(page, name):
 
 def trade_view(page, name):
     """Version 1.5: World trade is one dashboard on the same globe: every part is there, cards open, and the way back is clean."""
-    p2 = page.context.browser.new_page(viewport=page.viewport_size)
+    p2 = page.context.browser.new_page(viewport=page.viewport_size, bypass_csp=True)
     errors = []
     p2.on("pageerror", lambda e: errors.append(str(e)))
     p2.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -278,7 +278,7 @@ def trade_view(page, name):
 
 def every_country(page, name):
     """Version 2.0: the cockpit, any country with its profile, Compare, the views and the installable app."""
-    p2 = page.context.browser.new_page(viewport=page.viewport_size)
+    p2 = page.context.browser.new_page(viewport=page.viewport_size, bypass_csp=True)
     errors = []
     p2.on("pageerror", lambda e: errors.append(str(e)))
     p2.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)

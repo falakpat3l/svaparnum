@@ -4,8 +4,15 @@ const site = import.meta.env.BASE_URL;
 const jsons = new Map();
 const blobs = new Map();
 
-const get = async (url) => {
+// On a very busy day the host may answer "try again shortly". Wait a moment
+// and ask again, a little apart so everyone does not return at once.
+const BUSY = [429, 502, 503, 504];
+const get = async (url, tries = 3) => {
   const r = await fetch(url);
+  if (BUSY.includes(r.status) && tries > 1) {
+    await new Promise((ok) => { setTimeout(ok, (4 - tries) * 1500 + Math.random() * 1500); });
+    return get(url, tries - 1);
+  }
   if (!r.ok) throw new Error(`Could not load ${url.replace(site, '')} (${r.status})`);
   return r;
 };
@@ -29,7 +36,7 @@ export const shapeURL = (path) => once(blobs, path, () => get(`${site}data/${pat
 export function preload(code) {
   if (code === 'trade') return Promise.all([fetchJSON(`${site}basemap/world-trade.json`), loadJSON('trade/meta.json').then((m) => Promise.all(m.ready.map((n) => loadJSON(`trade/${n}.json`))))]);
   if (code) return Promise.all(['meta.json', 'regions.geojson', 'basemap.json'].map((f) => loadJSON(`world/${code}/${f}`)));
-  shapeURL('districts-map.geojson').catch(() => {});
+  shapeURL('districts-low.geojson').catch(() => {});
   return Promise.all([
     ...['meta.json', 'districts.json', 'states.json', 'alerts.json', 'medicines.json'].map(loadJSON),
     fetchJSON(`${site}basemap/india-basemap.json`),

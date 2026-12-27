@@ -144,3 +144,8 @@ Nothing from God's Eye View has been deleted. Everything new is listed here, by 
 - Changed colours in `src/style.css`, `src/theme.js`, `src/trade.js`, `src/world.js`, `src/medicine.js`, `src/layers/`, and `pipeline/routes.py`, `pipeline/trade.py`, `tests/test_routes.py` (flows from ports and airports)
 - Rewrote `public/logo.svg`, `public/icon-192.png`, `public/icon-512.png`
 - Changed every file that named the project, `.github/dependabot.yml`, and `vite.config.js` (the site is served from /svaparnum/)
+
+## Version 3.0.1
+- Changed `pipeline/light.py`, `pipeline/requirements.txt`, `src/data.js`, `src/layers/districts.js` (light borders for the opening view, a short wait when the host is busy)
+- Changed `public/sw.js` (the kept copy is used when the host is busy), `vite.config.js` (safety lock on the built page), `.github/workflows/svaparnum-pages.yml` (only the deploy job may publish)
+- Changed `tests/browser_check.py`, `tests/phase_checks.py`, `tests/test_pipeline.py`, `index.html`, `package.json`, `package-lock.json`, `docs/HOW_THE_CODE_WORKS.md`, CHANGELOG

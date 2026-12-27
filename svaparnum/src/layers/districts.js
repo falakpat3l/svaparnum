@@ -28,6 +28,8 @@ export function fillColor(pal, c) {
   ];
 }
 
+const CLOSE = 5.4; // zoom from which the full borders are worth fetching
+
 export async function addDistricts(map, ui) {
   // The numbers come first; the borders load and draw in the background.
   const { rows } = await loadJSON('districts.json');
@@ -37,7 +39,16 @@ export async function addDistricts(map, ui) {
     features: rows.filter((p) => p.label).map((p) => ({ type: 'Feature', properties: { name: p.name, slug: p.slug }, geometry: { type: 'Point', coordinates: p.label } })),
   };
   map.addSource('districts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'lgd', maxzoom: 10 });
-  const drawn = shapeURL('districts-map.geojson').then((u) => map.getSource('districts').setData(u));
+  const show = (file) => shapeURL(file).then((u) => { if (!map.signal.aborted) map.getSource('districts').setData(u); });
+  // The opening view uses light borders. The full ones are four times the
+  // size, so they are fetched only when someone zooms in far enough to see them.
+  let full = map.getZoom() >= CLOSE;
+  const drawn = show(full ? 'districts-map.geojson' : 'districts-low.geojson');
+  map.on('zoom', () => {
+    if (full || map.getZoom() < CLOSE) return;
+    full = true;
+    drawn.catch(() => {}).then(() => show('districts-map.geojson')).catch(() => { full = false; });
+  });
   map.addSource('district-labels', { type: 'geojson', data: labels });
 
   let c = mapColors();

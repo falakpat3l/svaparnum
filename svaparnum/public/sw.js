@@ -1,7 +1,7 @@
 // Keeps the app usable without a connection: what you have opened once opens
 // again. Pages and data always come from the network first when there is one,
 // so the weekly figures are never old by mistake; hashed files never change.
-const NAME = 'svaparnum-1';
+const NAME = 'svaparnum-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k !== NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
@@ -18,6 +18,12 @@ self.addEventListener('fetch', (e) => {
   if (/\/(assets|fonts)\//.test(url.pathname)) {
     e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then(keep)));
   } else {
-    e.respondWith(fetch(e.request).then(keep).catch(async () => (await caches.match(e.request, { ignoreSearch: e.request.mode === 'navigate' })) || (e.request.mode === 'navigate' ? await caches.match(self.registration.scope) : null) || Response.error()));
+    // A busy or broken answer from the host counts as no answer: the kept copy is better.
+    const ask = async () => {
+      const r = await fetch(e.request);
+      if (r.status === 429 || r.status >= 500) return (await caches.match(e.request, { ignoreSearch: e.request.mode === 'navigate' })) || r;
+      return keep(r);
+    };
+    e.respondWith(ask().catch(async () => (await caches.match(e.request, { ignoreSearch: e.request.mode === 'navigate' })) || (e.request.mode === 'navigate' ? await caches.match(self.registration.scope) : null) || Response.error()));
   }
 });

@@ -1,11 +1,43 @@
+import { createHash } from 'node:crypto';
 import { defineConfig, loadEnv } from 'vite';
 
 // GitHub Pages serves the site from /svaparnum/.
 export default defineConfig(({ mode }) => ({
   base: process.env.BASE_PATH || '/svaparnum/',
   build: { chunkSizeWarningLimit: 6000 },
-  plugins: [askHelper(loadEnv(mode, process.cwd(), ''))],
+  plugins: [askHelper(loadEnv(mode, process.cwd(), '')), lockDown()],
 }));
+
+// Safety lock for the live site: the page may only run its own code and only
+// talk to its own address, so nothing slipped in from outside could run or
+// send anything away. The small theme script is allowed by its fingerprint.
+function lockDown() {
+  return {
+    name: 'lock-down',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+          .map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
+        const rules = [
+          "default-src 'none'",
+          `script-src 'self' ${inline.join(' ')}`,
+          "worker-src 'self' blob:",
+          "connect-src 'self' blob:",
+          "img-src 'self' data: blob:",
+          "style-src 'self' 'unsafe-inline'",
+          "font-src 'self' data:",
+          "manifest-src 'self'",
+          "form-action 'self'",
+          "base-uri 'none'",
+        ].join('; ');
+        const tags = `<meta http-equiv="Content-Security-Policy" content="${rules}" />\n  <meta name="referrer" content="strict-origin-when-cross-origin" />`;
+        return html.replace(/(<meta charset="UTF-8" \/>)/, `$1\n  ${tags}`);
+      },
+    },
+  };
+}
 
 // Optional AI for the "Ask the map" box, only while running `npm run dev`
 // on your own computer. The key is read from .env here, on your computer,

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.1
+Ready for more visitors, and locked down.
+- The first visit downloads about a third less (1.3 MB instead of 1.9 MB). India opens with light borders, and the detailed ones come only when you zoom in.
+- If the host is too busy to answer, the page waits a moment and asks again, and someone who has been here before sees their kept copy.
+- A safety lock on the page: it runs only its own code and talks only to its own address. The browser check now proves this on every build, including with a harmful link.
+- In the publishing workflow, only the last step may publish. The steps that download data and packages can only read.
+
 ## 3.0.0
 The project is now called Svaparnum (it was aushadhi-drishti).
 - New name, a new logo (a wing made of leaves) and a new address: https://falakpatel.com/svaparnum/. The old address sends you to the new one, with the view you had asked for.

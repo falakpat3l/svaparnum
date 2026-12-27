@@ -20,9 +20,7 @@ on:
         default: false
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: read  # only the deploy job below may publish
 
 concurrency:
   group: svaparnum-pages
@@ -140,6 +138,9 @@ jobs:
 
   deploy:
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-24.04  # pinned: ubuntu-latest moved to 26.04 in Nov 2026
     environment:
       name: github-pages
